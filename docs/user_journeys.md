@@ -1,10 +1,11 @@
 # Microviva — User Journeys
 
-This document maps the core user journeys for Microviva across three primary user groups:
+This document maps the core user journeys for Microviva. **MVP** covers two primary user groups:
 
 - Teachers
 - Students
-- School administrators
+
+**School administrators** are planned for a **future version** of the app (not in MVP). Administrator journeys and navigation below are kept as a forward-looking reference.
 
 It is intended to clarify:
 
@@ -25,8 +26,8 @@ Teachers create classes, configure assessments, upload baseline and assessment a
 ## Students
 Students log in, view assigned interviews or viva tasks, submit work where relevant, and complete micro-viva conversations.
 
-## School Administrators
-School administrators manage school-level settings, staff access, policy defaults, assessment governance, and reporting.
+## School administrators *(future version — not in MVP)*
+School administrators manage school-level settings, staff access, policy defaults, assessment governance, and reporting. This role and its product surface are **out of scope for MVP**; teachers and students carry the full MVP experience.
 
 ---
 
@@ -56,8 +57,8 @@ Primary areas:
 - Support / Instructions
 - Profile
 
-## School Administrator Navigation
-Primary areas:
+## School administrator navigation *(future version — not in MVP)*
+Primary areas (for when this role ships):
 
 - Dashboard
 - Staff
@@ -613,7 +614,9 @@ Students should never see teacher-facing authentication analysis or internal rev
 
 ---
 
-# 5. School Administrator User Journeys
+# 5. School administrator user journeys *(future version — not in MVP)*
+
+The journeys in this section describe intended behaviour **after** an administrator role exists in the product. They are **not** MVP requirements.
 
 # Journey A1 — Administrator Sets Up School Workspace
 
@@ -797,12 +800,24 @@ Case is resolved.
 
 ---
 
-# Journey X2 — School-wide Rollout
+# Journey X2 — School rollout
 
 ## Goal
-Show the likely multi-user sequence during a real school launch.
+Show the likely multi-user sequence during a real school launch, with a clear split between **MVP** (no administrator in the product) and a **future version** (central school admin).
 
 ## Flow
+
+### MVP — Classroom-led adoption (no administrator role)
+1. Teachers onboard: register, create classes, and import students (see T1)
+2. Teachers create assessments
+3. Teachers upload or confirm baseline writing
+4. Students submit work or complete interviews
+5. Teachers review authentication analysis
+6. Selected students complete micro-vivas
+7. Teachers record decisions
+
+### Future version — School-wide rollout (with administrator)
+When the administrator role exists, a typical full rollout may add prelude and governance steps:
 
 ### Step 1 — Administrator sets up school workspace
 ### Step 2 — Administrator invites teachers
@@ -844,7 +859,7 @@ Show the likely multi-user sequence during a real school launch.
 - Submission Status
 - Student Profile
 
-## Administrator Screens
+## Administrator screens *(future version — not in MVP)*
 
 - Admin Dashboard
 - Staff Management
@@ -875,11 +890,10 @@ For MVP, not every journey needs to be fully built at once.
 - S2 Complete micro-viva
 - S3 Complete interview
 
-### Administrator
-- A1 School setup
-- A2 Policy defaults
+### Administrator *(future version — not in MVP)*
+Journeys A1–A4 and administrator navigation remain product intent for a later release; they **do not** define MVP scope.
 
-These journeys define the core value loop.
+These MVP teacher and student journeys define the core value loop.
 
 ---
 
