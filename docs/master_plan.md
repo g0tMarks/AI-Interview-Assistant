@@ -11,9 +11,7 @@ This document provides the **10,000-foot overview** of the system, including:
 - why the product exists  
 - who it serves  
 - what success looks like  
-- the guiding principles behind the platform  
-
-For detailed implementation guidance, see **design_guidelines.md**.
+- the guiding principles behind the platform 
 
 ---
 
@@ -192,7 +190,7 @@ It enables schools to **adapt assessment practices to the AI era**.
 
 Microviva aims to become the **assessment integrity infrastructure for AI-era education**.
 
-The platform brings together three complementary systems.
+The platform brings together **three core systems** today, with a **fourth planned capability** for later phases.
 
 ---
 
@@ -242,6 +240,26 @@ The goal is not interrogation.
 It is to confirm conceptual understanding.
 
 Microviva helps generate questions that focus on the most important parts of the student's submission.
+
+---
+
+## 4. Scaffolded, Observable AI Workspace *(planned)*
+
+When the **AI Assistance Level** for a task permits AI use (for example planning, collaboration, or co-creation), schools need ways to keep **student judgment and process** visible—not only the finished document.
+
+In a later phase, Microviva may offer an **optional in-platform workspace** where students are **coached on how to use AI well** in ways that match the level their teacher has set. For example, a guided experience could help a student draft an essay with AI: suggesting prompts, explaining boundaries, and prompting reflection—always **grounded in the task’s permitted level**, not generic “chatbot tips.”
+
+The workspace would **capture an evidence trail** intended for teacher review, such as:
+
+- prompts the student issued  
+- model outputs they **accepted** or **rejected**  
+- short rationales or notes where the student documents **why** they kept, changed, or discarded material  
+
+That trail would be presented to teachers as **structured context** alongside the submission and existing authorship insights—**explainable and observable**, not a hidden score. It supports interpretation when higher assistance levels make large stylistic drift **expected** by design.
+
+**Scope and trust.** This capability is strongest when drafting happens **in-platform**; work done entirely in external tools cannot be fully observed without separate import or policy choices. Schools and students need **clear transparency** about what is logged, who can see it, and how it supports formative learning and fair assessment—so the feature reads as **policy-aligned coaching**, not surveillance.
+
+Microviva still **does not replace teacher judgement**; it would offer **optional infrastructure** for verifying thinking when AI is part of the task by design.
 
 ---
 
@@ -366,6 +384,7 @@ AI services perform:
 - embedding comparisons
 - reasoning generation
 - interview question generation
+- *(planned)* guided-workspace coaching, capture of interaction traces, and teacher-facing summaries of student AI use within a task
 
 For detailed architecture see:
 
@@ -429,6 +448,20 @@ Goal: launch Microviva as a commercial SaaS platform.
 
 ---
 
+## Stage 5 — Scaffolded AI Workspace *(planned)*
+
+After the core verification loop is validated in schools, explore an **optional in-platform workspace** aligned to each task’s **AI Assistance Level**.
+
+Deliverables would include:
+
+- student-facing guided experiences (for example coaching around drafting, prompting, and revision within policy)  
+- structured capture of prompts, outputs, accept/reject decisions, and student reasoning where collected  
+- teacher-facing views that surface this **process evidence** next to submissions and existing authorship insight  
+
+Goal: when AI use is **permitted by design**, make **judgment, iteration, and compliance with the level** easier for teachers to see and discuss—without collapsing that responsibility into automated decisions.
+
+---
+
 # 11. Relationship to Other Documents
 
 This document provides the **strategic overview**.
@@ -460,5 +493,7 @@ The future of assessment will emphasize:
 - reasoning
 - explanation
 - authorship
+- **observable process**—how students revise, choose, and justify their work, including **policy-bound use of AI** where schools allow it
+- **scaffolded AI literacy**, where platforms help students learn to collaborate with tools responsibly rather than only policing outputs
 
 Microviva is an attempt to build the infrastructure for that future.
