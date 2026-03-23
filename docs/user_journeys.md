@@ -95,21 +95,21 @@ System creates teacher account.
 ### Step 2 — Verify account
 Teacher verifies email or signs in via approved SSO provider.
 
-### Step 3 — First-time onboarding
-Teacher sees a short onboarding flow:
+### Step 3 — First-time orientation
+Teacher sees a single orientation screen that explains what Microviva is and what they'll do first. No multi-question wizard.
 
-- What subjects do you teach?
-- Which year levels do you teach?
-- Do you want to start with interviews, authentication, or both?
-- Are you part of an existing school workspace?
+If the teacher's school email domain matches an existing school workspace, the system surfaces this automatically and prompts them to request access or join — it does not ask "are you part of an existing school workspace?" as a freeform question.
+
+Subject and year level preferences are collected progressively inside the first class creation and assessment flows, not upfront.
 
 ### Step 4 — Arrive at Teacher Dashboard
-Dashboard should immediately show the next recommended action:
+Dashboard shows a single, primary recommended next action based on where the teacher is in setup:
 
-- Create your first class
-- Import students
-- Create your first assessment
-- Upload baseline writing
+- If no class yet: **Create your first class**
+- If class exists but no assessment: **Create your first assessment**
+- If assessment exists but no baseline: **Build student baselines**
+
+Only one action is surfaced at a time. Secondary actions are available but not foregrounded.
 
 ### Step 5 — Create class
 Teacher clicks `Create Class` and enters:
@@ -131,7 +131,7 @@ Teacher chooses one of:
 Teacher lands on Class Overview.
 
 ## Navigation Notes
-After registration, the system should always drive teachers toward one meaningful first action. The product should not leave them on an empty dashboard with no direction.
+After registration, the system should always drive teachers toward one meaningful first action. The product should not leave them on an empty dashboard with no direction. The dashboard empty state should show what the space will look like when populated — not a blank screen with a single button. Subject and year level should be collected just-in-time inside relevant flows, never as upfront setup.
 
 ---
 
@@ -148,36 +148,35 @@ Teacher dashboard or class page → `Create Assessment`
 ### Step 1 — Start assessment setup
 Teacher selects class and clicks `Create Assessment`.
 
-### Step 2 — Enter core details
+### Step 2 — Set AI Assistance Level
+This is the primary decision that shapes the rest of the assessment configuration and is presented first.
+
+Teacher selects where the task sits on the AI assistance spectrum. Each level includes a one-line description of what it means for task design:
+
+- **No AI** — Students complete work without any AI tools
+- **AI for planning** — AI may be used for brainstorming or outlining only
+- **AI for drafting support** — AI may assist with drafting but the student leads the work
+- **AI collaboration** — Student and AI contribute to the output together
+- **AI exploration / evaluation** — Student critically evaluates or interrogates AI-generated content
+
+The chosen level is carried forward and displayed throughout the assessment setup and analysis flows.
+
+### Step 3 — Enter core details
 Teacher enters:
 
 - assessment title
-- subject
-- year level
+- subject (pre-populated if set during class creation)
+- year level (pre-populated if set during class creation)
 - due date
-- assessment type
 - optional description
 
-### Step 3 — Select assessment mode
-Teacher chooses one or more:
+### Step 4 — Select assessment mode
+Teacher chooses one or more workflows to enable. Each option includes a short description to make the choice clear:
 
-- Writing baseline only
-- authentication comparison
-- Micro-viva follow-up
-- Rubric-driven interview
-
-### Step 4 — Set AI Assistance Level
-Teacher selects where the task sits on the AI assistance spectrum.
-
-This step is critical.
-
-Teacher chooses the level that best matches the task design, for example:
-
-- No AI
-- AI for planning
-- AI for drafting support
-- AI collaboration
-- AI exploration / evaluation
+- **Writing baseline only** — Collect supervised samples to build this student's writing profile
+- **Authentication comparison** — Compare a submitted assessment against the student's baseline
+- **Micro-viva follow-up** — Enable AI-assisted oral follow-up questions after analysis
+- **Rubric-driven interview** — Build and run a structured interview from a rubric
 
 ### Step 5 — Add rubric or instructions
 Teacher either:
@@ -188,19 +187,19 @@ Teacher either:
 - skips for later
 
 ### Step 6 — Review summary
-Teacher sees a summary screen:
+Teacher sees a summary screen before publishing:
 
-- assessment details
-- AI Assistance Level
+- assessment title, subject, year level, due date
+- AI Assistance Level (prominently shown)
 - class attached
-- workflow enabled
+- workflows enabled
 - rubric status
 
 ### Step 7 — Publish assessment
-Teacher publishes or saves as draft.
+Teacher publishes or saves as draft. Published assessments can be edited until the first student submission is received.
 
 ## Navigation Notes
-This flow should live primarily under `Assessments`, but also be accessible from a class page. AI Assistance Level must be framed as part of assessment design, not as a compliance checkbox.
+This flow lives primarily under `Assessments`, but is also accessible from a class page. AI Assistance Level is the first decision in the flow, not a later configuration step — it must be framed as part of assessment design, not as a compliance checkbox.
 
 ---
 
@@ -233,19 +232,31 @@ Teacher selects the relevant semester or time period for the baseline.
 ### Step 5 — Generate student profiles
 System processes each student’s baseline samples and creates writing profiles.
 
+Processing is asynchronous. The teacher sees a progress indicator with an estimated completion time. They do not need to wait on-screen — a notification is sent when processing is complete. The teacher can leave this screen and return to the dashboard.
+
+If processing fails for any student’s samples, the system surfaces this with a specific reason (e.g., file format unsupported, insufficient text length) and a suggested action.
+
 ### Step 6 — Review baseline completeness
 Teacher sees status by student:
 
-- Ready
-- Needs more samples
-- Low-confidence baseline
-- No verified baseline
+- **Ready** — Sufficient samples processed; baseline is usable
+- **Needs more samples** — Some samples processed but confidence is low; more are recommended
+- **Low-confidence baseline** — Samples were processed but may not reliably represent the student’s writing
+- **No verified baseline** — No samples uploaded or confirmed for this student
+- **Processing failed** — An error occurred; see reason and retry option
 
-### Step 7 — Confirm baseline set
-Teacher confirms profile generation.
+### Step 7 — Remediate incomplete baselines
+For any student not showing **Ready**, the teacher sees a contextual action:
+
+- **Request student submission** — Prompts a classroom writing task to collect missing samples
+- **Upload additional samples** — Teacher uploads more verified writing
+- **Mark as acknowledged** — Teacher confirms they are aware and accepts the limitation for this assessment cycle
+
+### Step 8 — Confirm baseline set
+Teacher confirms the baseline set is ready to use for the current semester or assessment cycle.
 
 ## Navigation Notes
-This should be available under both `Baselines` and individual class/assessment flows. Teachers should be able to build baselines once, then reuse them across multiple assessments in the same semester.
+This should be available under both `Baselines` and individual class/assessment flows. Teachers should be able to build baselines once, then reuse them across multiple assessments in the same semester. Baseline completeness status should also be surfaced as a summary indicator on the Class Overview page.
 
 ---
 
@@ -272,39 +283,30 @@ Teacher sees students and status:
 - reviewed
 
 ### Step 3 — Select a submission
-Teacher opens an individual student submission or bulk-selects multiple submissions.
+Teacher opens an individual student submission or bulk-selects multiple submissions for batch analysis.
 
-### Step 4 — Confirm context
-System shows:
+**Single submission:** Teacher opens a student's submission directly.
 
-- assessment title
-- AI Assistance Level
-- baseline profile used
+**Bulk analysis:** Teacher selects multiple students and initiates analysis for all. Results are queued and processed asynchronously. The teacher sees a progress view showing how many analyses are complete, pending, or require attention. They can leave the screen and return when processing is finished; a notification is sent on completion. Results are reviewable individually from the queue.
+
+### Step 4 — Run analysis and view result
+Context is displayed inline at the top of the analysis result screen — not as a separate confirmation gate. The header shows:
+
+- assessment title and AI Assistance Level
+- baseline profile used and its confidence level
 - submission date
-- teacher-selected settings
 
-### Step 5 — Run analysis
-System compares:
+System then shows the structured result:
 
-- submission text
-- baseline profile
-- AI Assistance Level expectations
+- **Overall discrepancy level** — a clear signal, not a score
+- **Observed differences** — specific linguistic and stylistic findings
+- **Context-aware interpretation** — what the AI Assistance Level means for interpreting those differences
+- **Suggested next step** — one primary recommendation:
+  - No action needed
+  - Reflection suggested
+  - Micro-viva recommended
 
-### Step 6 — View structured result
-Teacher sees a report with sections such as:
-
-- overall discrepancy level
-- observed differences
-- context-aware interpretation
-- suggested next step
-
-Examples of recommendations:
-
-- No action needed
-- Reflection suggested
-- Micro-viva recommended
-
-### Step 7 — Decide what to do next
+### Step 5 — Decide what to do next
 Teacher chooses:
 
 - mark as reviewed
@@ -314,7 +316,7 @@ Teacher chooses:
 - escalate for follow-up
 
 ## Navigation Notes
-The analysis view must feel like an assessment workflow, not a forensic dashboard. Teachers should be guided toward action, not buried in raw metrics.
+The analysis view must feel like an assessment workflow, not a forensic dashboard. Teachers should be guided toward action, not buried in raw metrics. Context (baseline used, AI level, submission date) surfaces inline — it is reference information that supports interpretation, not a confirmation gate before the results appear.
 
 ---
 
@@ -348,11 +350,11 @@ Teacher can:
 - add their own
 
 ### Step 4 — Choose delivery method
-Teacher chooses:
+Teacher chooses from three options. Each option includes a one-line explanation of when it is appropriate:
 
-- live in-class micro-viva
-- student self-completed oral response
-- scheduled teacher-led follow-up
+- **Live in-class micro-viva** — Best when the teacher wants to conduct the viva in person during a lesson. Teacher leads the questions directly.
+- **Student self-completed oral response** — Best for asynchronous follow-up. Student receives the task on their dashboard and records or types responses independently.
+- **Scheduled teacher-led follow-up** — Best when a dedicated time needs to be arranged. Teacher books a session and the student is notified with instructions in advance.
 
 ### Step 5 — Assign or start viva
 If asynchronous, system sends task to student.
@@ -372,7 +374,7 @@ Teacher records one of:
 - authentic confirmed
 - authentic with support
 - follow-up required
-- concern unresolved
+- further review needed
 
 ## Navigation Notes
 Micro-viva should sit naturally inside the authentication review journey, not as a separate disconnected module.
@@ -385,15 +387,17 @@ Micro-viva should sit naturally inside the authentication review journey, not as
 Teacher creates a full interview flow from a rubric.
 
 ## Entry Point
-Assessments or Interviews → `Create Interview`
+An assessment page with the Rubric-driven interview mode enabled → `Create Interview`
+
+Rubric-driven interviews are always connected to a specific assessment. The interview is created from within the assessment workspace, not as a standalone tool. The `Interviews` section of the navigation provides a library view of all interview templates and assigned interviews across assessments, but creation always originates from an assessment.
 
 ## Flow
 
 ### Step 1 — Upload or select rubric
-Teacher uploads rubric or selects an existing one.
+Teacher uploads a rubric or selects an existing one from their library.
 
 ### Step 2 — Parse rubric
-System extracts criteria and suggested question plan.
+System extracts criteria and generates a suggested question plan based on the rubric structure.
 
 ### Step 3 — Review and edit
 Teacher edits:
@@ -403,29 +407,32 @@ Teacher edits:
 - questions
 - branch logic
 
-### Step 4 — Create interview template
-Teacher saves the plan as a reusable interview template.
+### Step 4 — Preview interview as student
+Before saving, the teacher can preview the interview exactly as the student will experience it — stepping through each question in sequence. This allows the teacher to verify tone, question clarity, and flow before assigning.
 
-### Step 5 — Assign interview
+### Step 5 — Save as reusable interview template
+Teacher saves the plan as a reusable interview template that can be assigned to the same assessment in future semesters or used as the basis for a new one.
+
+### Step 6 — Assign interview
 Teacher selects:
 
 - one student
 - a group
 - entire class
 
-### Step 6 — Student completes interview
-Student answers questions through the interview interface.
+### Step 7 — Student completes interview
+Student receives the task on their dashboard and completes the interview through the interview interface (see Journey S3 for the full student experience).
 
-### Step 7 — Review results
+### Step 8 — Review results
 Teacher views:
 
 - transcript
 - evaluation summary
-- criterion evidence
+- criterion evidence against the rubric
 - suggested next steps
 
 ## Navigation Notes
-This journey is broader than the authentication flow. It belongs under `Interviews`, but should also be connected to specific assessments where relevant.
+Rubric-driven interviews always belong to a specific assessment. The canonical home for creating and managing interviews is the assessment workspace. The `Interviews` navigation item provides a cross-assessment library view — a place to browse, copy, and manage existing templates — but not the creation entry point.
 
 ---
 
@@ -435,15 +442,26 @@ This journey is broader than the authentication flow. It belongs under `Intervie
 Teacher gets a class-wide view of progress, authentication reviews, and follow-up needs.
 
 ## Entry Point
-Class page or Reports → `View Results`
+Proactive: Notification or dashboard alert → Class results view
+
+Direct: Class page or Reports → `View Results`
 
 ## Flow
 
+### Step 0 — Proactive surface (before the teacher navigates here)
+The system sends a notification or surfaces a dashboard alert when:
+
+- one or more students have a viva recommendation that has not yet been acted on
+- a class has outstanding unreviewed analyses above a defined threshold (e.g., more than 3)
+- a follow-up task assigned to a student has gone unsubmitted past its due date
+
+The teacher does not need to go looking. The dashboard signals what needs attention.
+
 ### Step 1 — Open class results
-Teacher chooses class and assessment.
+Teacher arrives at class results, either from a notification or by navigating directly. Chooses class and assessment if not pre-selected from a notification.
 
 ### Step 2 — View summary table
-Teacher sees per-student status, for example:
+Teacher sees per-student status:
 
 - submission received
 - baseline ready
@@ -464,10 +482,78 @@ Teacher filters by:
 Teacher clicks into any student to review details.
 
 ### Step 5 — Export or report
-Teacher exports results or downloads a teacher summary.
+Teacher chooses from two export types:
+
+- **Teacher summary** — Full detail export including analysis results, viva outcomes, and teacher decisions. For personal records or school file.
+- **Pastoral summary** — A simplified export that shows workflow status and final decisions only, without exposing authentication analysis detail or AI comparison language. Intended for sharing with a head of year, pastoral lead, or support staff.
 
 ## Navigation Notes
-Teachers need fast triage. The class-level reporting view should help them move from overview to action quickly.
+Teachers need fast triage. The class-level reporting view should help them move from overview to action quickly. The system should not require teachers to seek out problems — it should surface them. Notifications and dashboard signals are a core part of this journey, not an optional feature layer.
+
+---
+
+# 3a. Cross-cutting Design Requirements for Teacher Journeys
+
+These requirements apply across all teacher journeys. They are not specific to one flow and must be addressed in design and implementation.
+
+---
+
+## Empty States
+
+Every teacher-facing screen must have a designed empty state — the view shown before any data exists. Empty states are not blank screens. They communicate what the space is for, what the teacher should do next, and ideally show a visual preview of what the populated state will look like.
+
+Key empty states to design:
+
+- **Teacher Dashboard** — No classes yet. Show the Create Class action with a brief description of what comes next.
+- **Class Overview** — Class exists but no students yet. Show the student import options.
+- **Assessment List** — No assessments created. Show Create Assessment with a one-line description.
+- **Baseline Builder** — No baseline samples uploaded. Explain what a baseline is and how to collect one.
+- **Submission Review** — No submissions received yet. Show due date and submission status.
+- **Class Results** — No analysis run yet. Indicate which steps need to be completed first.
+
+---
+
+## Error and Recovery Paths
+
+Every teacher flow must account for failure states, not just success paths. Key scenarios to design explicitly:
+
+- **Baseline upload fails** — Show a specific reason (unsupported file format, file too large, insufficient text length) and a clear retry or alternative action.
+- **Baseline processing fails for one or more students** — Show which students are affected and why, with a contextual action per student.
+- **Analysis returns no result** — Inform the teacher why (e.g., no baseline available, submission too short) and offer a manual review path.
+- **Analysis is inconclusive** — Do not suppress this. Show the result with an appropriate low-confidence indicator and a suggested manual action.
+- **Student viva submission is blank or incomplete** — Flag this in the teacher's results view with the ability to reassign or contact the student.
+
+Error messages across all flows should name the problem, explain why it happened where possible, and offer one clear action. They should not use technical language.
+
+---
+
+## Undo and Edit Model
+
+Teachers operating in high-stakes academic contexts will make mistakes. The product must support correction without loss of work.
+
+- **Assessment settings** — Editable at any time before the first student submission is received. After the first submission, core settings (AI Assistance Level, assessment mode) are locked but descriptive fields (title, due date, description) remain editable.
+- **Baseline confirmation** — A confirmed baseline set can be revised by the teacher at any point before analysis is run for a given assessment.
+- **Published assessments** — Can be unpublished (returned to draft) if no student submissions have been received.
+- **Analysis results** — Teacher decisions (mark as reviewed, launch viva, add notes) can be revised at any point before a final decision is recorded.
+- **Final decision** — Once recorded, a final decision can be amended by the teacher with a required note explaining the change. The original decision and timestamp are preserved in the audit record.
+- **Accidental viva assignment** — A viva task assigned to a student can be cancelled before the student opens it.
+
+---
+
+## Canonical Navigation
+
+Several features are accessible from multiple places in the product. Each feature must have one canonical home — a primary location where it lives — with secondary access points treated as shortcuts, not alternative homes.
+
+| Feature | Canonical home | Shortcut access |
+|---|---|---|
+| Assessment creation | `Assessments` section | Class page |
+| Baseline Builder | `Baselines` section | Class page, Assessment page |
+| Authentication analysis | Assessment workspace | Class page |
+| Interview creation | Assessment workspace | `Interviews` library (view/copy only) |
+| Micro-viva launch | Authentication analysis result | — |
+| Class results | Class page | `Reports` section |
+
+When a teacher arrives at a feature via a shortcut, the UI should make clear where the canonical home is — so they can find it independently next time.
 
 ---
 

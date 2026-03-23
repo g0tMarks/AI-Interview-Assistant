@@ -263,6 +263,20 @@ Microviva still **does not replace teacher judgement**; it would offer **optiona
 
 ---
 
+## 5. LMS Integrations (reduce teaching overhead)
+
+Microviva is designed to fit into existing school workflows by integrating with common LMS systems.
+
+The goal is to reduce complexity and effort for teaching staff by supporting practical “day-to-day” tasks, such as:
+
+- importing course context (where supported)
+- connecting assignment submissions to Microviva assessments
+- returning teacher-facing results in a workflow-aligned way
+
+As the core product is validated in schools, Microviva can expand into integrations for common LMS platforms (for example SEQTA, Google Classroom, Canvas, etc.).
+
+---
+
 # 7. What Success Looks Like
 
 Microviva succeeds when:
@@ -441,7 +455,7 @@ Develop:
 
 - teacher dashboards
 - reporting tools
-- integrations
+- LMS integrations (SEQTA, Google Classroom, Canvas, etc.) after the core product has been validated
 - security features
 
 Goal: launch Microviva as a commercial SaaS platform.
