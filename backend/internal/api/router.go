@@ -11,6 +11,7 @@ import (
 	"github.com/g0tMarks/AI-Interview-Assistant/backend/internal/api/middleware"
 	"github.com/g0tMarks/AI-Interview-Assistant/backend/internal/engine"
 	"github.com/g0tMarks/AI-Interview-Assistant/backend/internal/evaluation"
+	"github.com/g0tMarks/AI-Interview-Assistant/backend/internal/services"
 )
 
 // NewRouter builds the chi router and registers all routes.
@@ -37,6 +38,8 @@ func NewRouter(deps Dependencies) http.Handler {
 	rosterHandler := handlers.NewRosterHandler(deps.Queries)
 	authHandler := handlers.NewAuthHandler(deps.Queries, deps.JWTSecret)
 	uploadHandler := handlers.NewUploadHandler(deps.Storage, deps.UploadsMaxBytes)
+	ingestionService := services.NewDocumentIngestionService(deps.Queries, deps.Storage)
+	documentIngestionHandler := handlers.NewDocumentIngestionHandler(deps.Queries, ingestionService)
 
 	r.Get("/health", healthHandler.Health)
 	r.Post("/rubrics", rubricHandler.CreateRubric)
@@ -58,6 +61,13 @@ func NewRouter(deps Dependencies) http.Handler {
 	r.Get("/interviews/{id}/summary", interviewHandler.GetSummary)
 	r.Post("/uploads", uploadHandler.Upload)
 	r.Get("/uploads/{key}", uploadHandler.Download)
+
+	// Document ingestion (scanned student work -> canonical JSON -> student UUID mapping).
+	r.Post("/ingestion/jobs", documentIngestionHandler.CreateJob)
+	r.Get("/ingestion/jobs/{jobId}", documentIngestionHandler.GetJob)
+	r.Post("/ingestion/jobs/{jobId}/documents", documentIngestionHandler.IngestDocument)
+	r.Get("/ingestion/documents/{documentId}", documentIngestionHandler.GetDocument)
+	r.Post("/ingestion/documents/{documentId}/resolve", documentIngestionHandler.ResolveDocument)
 
 	// Submissions (authorship workflow)
 	r.Post("/submissions", submissionHandler.CreateSubmission)

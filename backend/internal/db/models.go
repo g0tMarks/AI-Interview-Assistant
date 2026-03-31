@@ -185,6 +185,53 @@ func (ns NullAppDiscrepancyLevel) Value() (driver.Value, error) {
 	return string(ns.AppDiscrepancyLevel), nil
 }
 
+type AppIngestionStatus string
+
+const (
+	AppIngestionStatusUploaded    AppIngestionStatus = "uploaded"
+	AppIngestionStatusProcessing  AppIngestionStatus = "processing"
+	AppIngestionStatusNeedsReview AppIngestionStatus = "needs_review"
+	AppIngestionStatusLinked      AppIngestionStatus = "linked"
+	AppIngestionStatusAnalyzed    AppIngestionStatus = "analyzed"
+	AppIngestionStatusComplete    AppIngestionStatus = "complete"
+	AppIngestionStatusFailed      AppIngestionStatus = "failed"
+)
+
+func (e *AppIngestionStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = AppIngestionStatus(s)
+	case string:
+		*e = AppIngestionStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for AppIngestionStatus: %T", src)
+	}
+	return nil
+}
+
+type NullAppIngestionStatus struct {
+	AppIngestionStatus AppIngestionStatus `json:"appIngestionStatus"`
+	Valid              bool               `json:"valid"` // Valid is true if AppIngestionStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullAppIngestionStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.AppIngestionStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.AppIngestionStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullAppIngestionStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.AppIngestionStatus), nil
+}
+
 type AppInterviewStatus string
 
 const (
@@ -623,6 +670,46 @@ type AppCurriculumDescriptor struct {
 	UpdatedAt                  pgtype.Timestamptz `db:"updated_at" json:"updatedAt"`
 }
 
+type AppIngestedDocument struct {
+	IngestedDocumentID pgtype.UUID          `db:"ingested_document_id" json:"ingestedDocumentId"`
+	IngestionJobID     pgtype.UUID          `db:"ingestion_job_id" json:"ingestionJobId"`
+	ClassID            pgtype.UUID          `db:"class_id" json:"classId"`
+	StudentID          pgtype.UUID          `db:"student_id" json:"studentId"`
+	SubmissionID       pgtype.UUID          `db:"submission_id" json:"submissionId"`
+	UploadKey          string               `db:"upload_key" json:"uploadKey"`
+	OriginalFilename   pgtype.Text          `db:"original_filename" json:"originalFilename"`
+	ContentType        pgtype.Text          `db:"content_type" json:"contentType"`
+	ChecksumSha256     string               `db:"checksum_sha256" json:"checksumSha256"`
+	PageCount          int32                `db:"page_count" json:"pageCount"`
+	Status             AppIngestionStatus   `db:"status" json:"status"`
+	SourceType         AppWritingSourceType `db:"source_type" json:"sourceType"`
+	Semester           string               `db:"semester" json:"semester"`
+	AssignmentName     pgtype.Text          `db:"assignment_name" json:"assignmentName"`
+	QualityFlags       []byte               `db:"quality_flags" json:"qualityFlags"`
+	FailureReason      pgtype.Text          `db:"failure_reason" json:"failureReason"`
+	IdempotencyKey     string               `db:"idempotency_key" json:"idempotencyKey"`
+	CreatedAt          pgtype.Timestamptz   `db:"created_at" json:"createdAt"`
+	UpdatedAt          pgtype.Timestamptz   `db:"updated_at" json:"updatedAt"`
+}
+
+type AppIngestedDocumentJson struct {
+	IngestedDocumentID pgtype.UUID        `db:"ingested_document_id" json:"ingestedDocumentId"`
+	SchemaVersion      string             `db:"schema_version" json:"schemaVersion"`
+	CanonicalJson      []byte             `db:"canonical_json" json:"canonicalJson"`
+	RenderedMarkdown   pgtype.Text        `db:"rendered_markdown" json:"renderedMarkdown"`
+	CreatedAt          pgtype.Timestamptz `db:"created_at" json:"createdAt"`
+	UpdatedAt          pgtype.Timestamptz `db:"updated_at" json:"updatedAt"`
+}
+
+type AppIngestionJob struct {
+	IngestionJobID    pgtype.UUID        `db:"ingestion_job_id" json:"ingestionJobId"`
+	ClassID           pgtype.UUID        `db:"class_id" json:"classId"`
+	AssignmentID      pgtype.UUID        `db:"assignment_id" json:"assignmentId"`
+	UploaderTeacherID pgtype.UUID        `db:"uploader_teacher_id" json:"uploaderTeacherId"`
+	IdempotencyKey    string             `db:"idempotency_key" json:"idempotencyKey"`
+	CreatedAt         pgtype.Timestamptz `db:"created_at" json:"createdAt"`
+}
+
 type AppInterview struct {
 	InterviewID     pgtype.UUID        `db:"interview_id" json:"interviewId"`
 	InterviewPlanID pgtype.UUID        `db:"interview_plan_id" json:"interviewPlanId"`
@@ -761,6 +848,19 @@ type AppStudent struct {
 	UpdatedAt   pgtype.Timestamptz `db:"updated_at" json:"updatedAt"`
 }
 
+type AppStudentIdentityMatch struct {
+	StudentIdentityMatchID pgtype.UUID        `db:"student_identity_match_id" json:"studentIdentityMatchId"`
+	IngestedDocumentID     pgtype.UUID        `db:"ingested_document_id" json:"ingestedDocumentId"`
+	StudentID              pgtype.UUID        `db:"student_id" json:"studentId"`
+	MatchStrategy          string             `db:"match_strategy" json:"matchStrategy"`
+	Confidence             pgtype.Numeric     `db:"confidence" json:"confidence"`
+	ExtractedName          pgtype.Text        `db:"extracted_name" json:"extractedName"`
+	NormalizedName         pgtype.Text        `db:"normalized_name" json:"normalizedName"`
+	IsSelected             bool               `db:"is_selected" json:"isSelected"`
+	SelectedByTeacherID    pgtype.UUID        `db:"selected_by_teacher_id" json:"selectedByTeacherId"`
+	CreatedAt              pgtype.Timestamptz `db:"created_at" json:"createdAt"`
+}
+
 type AppStudentProfile struct {
 	StudentProfileID pgtype.UUID        `db:"student_profile_id" json:"studentProfileId"`
 	StudentID        pgtype.UUID        `db:"student_id" json:"studentId"`
@@ -825,4 +925,18 @@ type AppTeacher struct {
 	IsEnabled    bool               `db:"is_enabled" json:"isEnabled"`
 	CreatedAt    pgtype.Timestamptz `db:"created_at" json:"createdAt"`
 	UpdatedAt    pgtype.Timestamptz `db:"updated_at" json:"updatedAt"`
+}
+
+type AppWritingFeatureVector struct {
+	WritingFeatureVectorID pgtype.UUID        `db:"writing_feature_vector_id" json:"writingFeatureVectorId"`
+	IngestedDocumentID     pgtype.UUID        `db:"ingested_document_id" json:"ingestedDocumentId"`
+	StudentID              pgtype.UUID        `db:"student_id" json:"studentId"`
+	SentenceStructure      []byte             `db:"sentence_structure" json:"sentenceStructure"`
+	VocabularyUsage        []byte             `db:"vocabulary_usage" json:"vocabularyUsage"`
+	StylisticMarkers       []byte             `db:"stylistic_markers" json:"stylisticMarkers"`
+	ErrorPatterns          []byte             `db:"error_patterns" json:"errorPatterns"`
+	ArgumentStructure      []byte             `db:"argument_structure" json:"argumentStructure"`
+	QualityScore           pgtype.Numeric     `db:"quality_score" json:"qualityScore"`
+	ExplanatoryNotes       pgtype.Text        `db:"explanatory_notes" json:"explanatoryNotes"`
+	CreatedAt              pgtype.Timestamptz `db:"created_at" json:"createdAt"`
 }
