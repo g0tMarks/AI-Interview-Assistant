@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import InsightStrip from "@/components/InsightStrip";
 import ValueProps from "@/components/ValueProps";
 import WaitlistForm from "@/components/WaitlistForm";
+import StudentList from "@/components/StudentList";
 
 export default function Page() {
   return (
@@ -27,6 +28,10 @@ export default function Page() {
             know when it&apos;s ready.
           </p>
           <WaitlistForm />
+        </section>
+        <section className="px-6 pb-24 max-w-2xl mx-auto">
+          <h3 className="text-3xl font-light mb-6">students</h3>
+          <StudentList />
         </section>
       </main>
       <footer className="border-t px-6 py-8 text-center text-xs text-muted"
