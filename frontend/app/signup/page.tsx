@@ -1,4 +1,5 @@
 import Nav from "@/components/Nav";
+import SignUpForm from "@/components/SignUpForm";
 import { Metadata } from "next";
 
 export const metadata = {
@@ -27,22 +28,7 @@ export default function SignUpPage() {
                   Get started with Microviva.
                 </p>
               </div>
-              {/* SignUpForm fields go here in Step 2 */}
-              <div
-                className="h-8 rounded-sm"
-                style={{ background: "var(--border)" }}
-              />
-              <div
-                className="h-8 rounded-sm"
-                style={{ background: "var(--border)" }}
-              />
-  
-              <button
-                className="w-full px-6 py-3 text-sm font-medium transition-opacity hover:opacity-80"
-                style={{ backgroundColor: "var(--ink)", color: "var(--bg)" }}
-              >
-                create account →
-              </button>
+              <SignUpForm />  
             </div>
           </div>
         </main>
