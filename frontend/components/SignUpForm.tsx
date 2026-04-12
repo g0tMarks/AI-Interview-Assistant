@@ -10,11 +10,11 @@ type Field = "name" | "email" | "school" | "password" | "confirmPassword";
 // This is a union type that will only allow these exact strings 
 
 type FormState = Record<Field, string>;
-// Record<K,V> is a TypeScript utility meaning 'an objjject whose keys are type K and Values are type V'. 
+// Record<K,V> is a TypeScript utility meaning 'an object whose keys are type K and Values are type V'. 
 // Every field name maps to a string value
 
 // #2 **Components memory (state) - this component has 3 pieces of state**
-
+ 
 
 export default function SignUpForm() {
   const [form, setForm] = useState<FormState>({
@@ -45,23 +45,39 @@ export default function SignUpForm() {
 
 
     if (!form.name.trim()) next.name = "Name is required.";
+    // Trim removes white space from the user input, and the ! inverts it, so an empty response (just spaces) is picked up
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       next.email = "Please enter a valid email address.";
+    // basic client side email validation
+
     if (!form.school.trim()) next.school = "School is required.";
+    // Same method as namme
+
     if (form.password.length < 8)
       next.password = "Password must be at least 8 characters.";
     if (form.password !== form.confirmPassword)
       next.confirmPassword = "Passwords do not match.";
+    // very simple client side password length and matching validation
+
+    // ** Building 'next' fresh each call rather than mutating objects is React best practice. 
+    // State updates should ALWAYS produce new objects, not mutate old ones
 
     setErrors(next);
     return Object.keys(next).length === 0;
   }
 
+  // Orchestrates validation, API call and result
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    // Forms in HTML submit by navigating the page by default. This line stops the native behaviour so Reacct can handle submission.
     if (!validate()) return;
+    // Gate - if validation fails, stop here - don't touch the network. The validate() function already set the error state.
 
     setStatus("loading");
+    // sets UI to loading state
+
     try {
       const res = await fetch("/api/signup", {
         method: "POST",
@@ -73,17 +89,25 @@ export default function SignUpForm() {
           password: form.password,
         }),
       });
+      // Sends post request to API endpoint - without 'confirm password' - that is client side only.
+
       const data = await res.json();
+      // 'fetch' from above, returns a Response object - that you need to parse as JSON.
+
       if (res.ok) {
+        // res.ok is false when the server responds with 4xx/5xx status codes
         setStatus("success");
       } else {
         setStatus("error");
         setErrors({ email: data.error ?? "Something went wrong. Please try again." });
+        // ?? = nullish coalescing - if data.error is null or undefined - give generic error
       }
+
     } catch {
       setStatus("error");
       setErrors({ email: "Network error. Please try again." });
     }
+    // Catch block runs when the request never completes
   }
 
   function handleChange(field: Field, value: string) {
